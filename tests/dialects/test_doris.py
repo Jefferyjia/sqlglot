@@ -82,6 +82,7 @@ class TestDoris(Validator):
         self.validate_all("SELECT ARRAY(1, NULL, 2)", write={"mysql": UnsupportedError})
 
     def test_doris(self):
+        self.validate_identity("SELECT -+128, +-128")
         self.validate_all(
             "SELECT TO_DATE('2020-02-02 00:00:00')",
             write={
