@@ -24,6 +24,16 @@ class TestPostgres(Validator):
             with self.subTest(dialect=dialect):
                 self.assertIsInstance(parse_one("EVERY(TRUE)", read=dialect), kind)
 
+    def test_struct(self):
+        self.validate_all(
+            "SELECT ROW(a, b)",
+            read={
+                "duckdb": "SELECT {'x': a, 'y': b}",
+                "bigquery": "SELECT STRUCT(a AS x, b AS y)",
+                "spark": "SELECT STRUCT(a, b)",
+            },
+        )
+
     def test_string_agg_spark_versions(self):
         for ordering, null_key, sort_direction in (
             ("ASC NULLS FIRST", "", ""),

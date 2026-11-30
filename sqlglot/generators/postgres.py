@@ -336,6 +336,14 @@ class PostgresGenerator(generator.Generator):
 
         return sql
 
+    def struct_sql(self, expression: exp.Struct) -> str:
+        # A row value has no field names, only positions
+        values = [
+            e.expression if isinstance(e, exp.PropertyEQ) else e.unalias()
+            for e in expression.expressions
+        ]
+        return self.func("ROW", *values)
+
     def arraysize_sql(self, expression: exp.ArraySize) -> str:
         # ARRAY_LENGTH(arr, 1) returns NULL for an empty array, whereas CARDINALITY returns 0
         if not expression.expression:
