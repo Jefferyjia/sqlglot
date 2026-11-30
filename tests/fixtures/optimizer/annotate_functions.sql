@@ -7669,6 +7669,22 @@ VARCHAR;
 CURRENT_TIMESTAMP;
 TIMESTAMPTZ;
 
+# dialect: presto, trino
+APPROX_PERCENTILE(tbl.int_col, 0.5);
+BIGINT;
+
+# dialect: presto, trino
+APPROX_PERCENTILE(tbl.float_col, 0.5);
+REAL;
+
+# dialect: presto, trino
+APPROX_PERCENTILE(CAST(tbl.double_col AS DECIMAL(10, 2)), 0.5);
+REAL;
+
+# dialect: presto, trino
+APPROX_PERCENTILE(tbl.double_col, ARRAY[0.5, 0.9]);
+ARRAY<DOUBLE>;
+
 --------------------------------------
 -- Clickhouse
 --------------------------------------
