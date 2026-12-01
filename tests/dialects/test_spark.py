@@ -419,6 +419,19 @@ TBLPROPERTIES (
             },
         )
 
+    def test_negative_index_element_at(self):
+        # Spark's [] doesn't support negative (end-relative) indexing, so a
+        # negative constant index must be rendered with ELEMENT_AT (#9430)
+        self.validate_all(
+            "SELECT ELEMENT_AT(ARRAY(10, 20, 30), -1)",
+            read={"duckdb": "SELECT [10, 20, 30][-1]"},
+            write={"spark": "SELECT ELEMENT_AT(ARRAY(10, 20, 30), -1)"},
+        )
+        self.validate_all(
+            "SELECT ELEMENT_AT(l, -1) FROM t",
+            read={"duckdb": "SELECT l[-1] FROM t"},
+        )
+
     def test_spark(self):
         self.validate_identity("SELECT -+2147483648, -(+2147483648)")
 

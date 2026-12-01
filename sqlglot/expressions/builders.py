@@ -1186,7 +1186,13 @@ def apply_index_offset(
 
     if t.cast(DataType, expression.type).this in DataType.INTEGER_TYPES:
         logger.info("Applying array index offset (%s)", offset)
-        expression = simplify(expression + offset)
+        # A negative constant index is end-relative (1-based from the end) in
+        # every dialect that supports negative indexing, so its meaning does
+        # not depend on the dialect's index offset and it must not be shifted.
+        # Generators for dialects whose [] doesn't support negative indexing
+        # (e.g. Spark) render these with ELEMENT_AT instead.
+        if not (isinstance(expression, Neg) and isinstance(expression.this, Literal)):
+            expression = simplify(expression + offset)
         return [expression]
 
     return expressions

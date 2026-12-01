@@ -323,4 +323,12 @@ class Spark2Generator(HiveGenerator):
         if expression.args.get("safe") is False:
             return bracket_to_element_at_sql(self, expression)
 
+        if any(
+            isinstance(e, exp.Neg) and isinstance(e.this, exp.Literal)
+            for e in self.bracket_offset_expressions(expression)
+        ):
+            # Spark's [] doesn't support negative (end-relative) indexing,
+            # but ELEMENT_AT does.
+            return bracket_to_element_at_sql(self, expression)
+
         return super().bracket_sql(expression)

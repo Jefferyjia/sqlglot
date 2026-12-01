@@ -585,6 +585,12 @@ class TestDuckDB(Validator):
             with self.subTest(keyword=keyword):
                 self.assertEqual(exp.column(keyword).sql("duckdb"), f'"{keyword}"')
 
+    def test_negative_index_not_offset(self):
+        # Negative constant indices are end-relative (1-based from the end);
+        # they must not be shifted by the dialect's index offset (#9430)
+        self.validate_identity("SELECT [10, 20, 30][-1]")
+        self.validate_identity("SELECT l[-1] FROM t")
+
     def test_duckdb(self):
         self.validate_identity("TRUNC(3.14)").assert_is(exp.Trunc)
         self.validate_all(
